@@ -1,0 +1,26 @@
+name: Notifications # nom affiché sur GitHub
+on: # quand lancer le programme
+  schedule: # selon un horaire
+    - cron: "*/15 * * * *" # toutes les 15 minutes
+  workflow_dispatch: # et aussi avec un bouton, pour tester
+permissions: # droits du programme sur le dépôt
+  contents: read # lecture seulement
+concurrency: # évite les doublons
+  group: notifications # un seul passage à la fois
+jobs: # travaux à faire
+  envoyer: # travail d'envoi
+    runs-on: ubuntu-latest # ordinateur prêté par GitHub
+    timeout-minutes: 5 # arrêt après 5 minutes si blocage
+    env: # réglages
+      TZ: Europe/Zurich # heure suisse
+    steps: # étapes
+      - uses: actions/checkout@v7 # copie le dépôt
+        with: # options de la copie
+          persist-credentials: false # ne garde pas d'accès au dépôt
+      - uses: actions/setup-node@v7 # installe Node
+        with: # options de Node
+          node-version: 24 # version stable
+      - run: npm ci --ignore-scripts --no-audit --no-fund # installe les outils aux versions prévues
+      - run: npm start # lance le programme
+        env: # réglages de cette seule étape
+          COMPTE_SERVICE: ${{ secrets.COMPTE_SERVICE }} # clé secrète rangée chez GitHub

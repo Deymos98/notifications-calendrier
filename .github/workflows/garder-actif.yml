@@ -1,0 +1,19 @@
+name: Garder actif # nom affiché sur GitHub
+on: # quand le lancer
+  schedule: # selon un horaire
+    - cron: "23 4 1 * *" # le 1er de chaque mois à 4 h 23 UTC
+  workflow_dispatch: # et aussi avec un bouton
+permissions: # droits sur le dépôt
+  contents: write # peut faire un commit
+jobs: # travaux à faire
+  commit: # le petit commit mensuel
+    runs-on: ubuntu-latest # ordinateur prêté par GitHub
+    timeout-minutes: 5 # arrêt si blocage
+    steps: # étapes
+      - uses: actions/checkout@v7 # copie le dépôt
+      - run: date -u > dernier-signe-de-vie.txt # écrit la date dans un fichier
+      - run: 'git config user.name "github-actions[bot]"' # auteur : le robot de GitHub
+      - run: 'git config user.email "41898282+github-actions[bot]@users.noreply.github.com"' # adresse du robot
+      - run: git add dernier-signe-de-vie.txt # prépare le fichier
+      - run: 'git commit -m "Garder actif"' # enregistre le changement
+      - run: git push # l'envoie, pour éviter l'arrêt après 60 jours

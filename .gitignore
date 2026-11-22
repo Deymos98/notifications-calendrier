@@ -1,0 +1,10 @@
+# dossier des outils téléchargés, recréé par npm
+node_modules/
+# tous les JSON sont exclus (une clé secrète est un fichier JSON)…
+*.json
+# …sauf la liste des outils
+!/package.json
+# …et leurs versions exactes
+!/package-lock.json
+# fichiers de réglages secrets
+.env*
